@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Predict distraction level | Student Distraction Analyzer{% endblock %}
+
+{% block content %}
+
+<section class="section section-page">
+  <div class="wrap">
+    <h1 class="page-title">Predict distraction level</h1>
+    <p class="lead">Describe a typical day in hours. Use the slider or type a number.</p>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap predict-grid">
+
+    <!-- ============ The form ============ -->
+    <form class="predict-form" method="post" action="{{ url_for('predict') }}#result" novalidate>
+      {% for f in fields %}
+      <div class="field" data-field>
+        <label for="{{ f.key }}">{{ f.label }}</label>
+        <div class="field-row">
+          <input type="range" min="0" max="{{ f.slider_max }}" step="0.5" value="{{ f.value }}"
+                 tabindex="-1" aria-hidden="true">
+          <input type="number" id="{{ f.key }}" name="{{ f.key }}" value="{{ f.value }}"
+                 min="0" max="{{ max_hours }}" step="0.1" inputmode="decimal" required
+                 aria-describedby="{{ f.key }}-hint">
+        </div>
+        <p class="field-note" id="{{ f.key }}-hint">
+          {{ f.hint }} Values in the training data ranged from {{ "%g"|format(f.min) }} to {{ "%g"|format(f.max) }} hours.
+        </p>
+      </div>
+      {% endfor %}
+      <div class="field field-submit">
+        <button class="button" type="submit">Predict distraction level</button>
+      </div>
+    </form>
+
+    <!-- ============ The result ============ -->
+    <div class="result-col" id="result" tabindex="-1">
+
+      {% if errors %}
+      <div class="error-box" role="alert">
+        <h2>Some inputs need fixing</h2>
+        <ul>
+          {% for message in errors %}<li>{{ message }}</li>{% endfor %}
+        </ul>
+      </div>
+
+      {% elif result %}
+      <h2 class="result-title">
+        Predicted Distraction Level:
+        <span class="result-level lvl-{{ result.predicted|lower }}">{{ result.predicted }}</span>
+      </h2>
+
+      <div class="meter" role="img" aria-label="Level meter. {{ result.predicted }} is highlighted.">
+        {% for level in report.levels %}
+          <span class="seg seg-{{ level|lower }}{% if level == result.predicted %} is-active{% endif %}">{{ level }}</span>
+        {% endfor %}
+      </div>
+
+      <h3>Model confidence</h3>
+      <ul class="probs">
+        {% for p in result.probabilities %}
+        <li>
+          <span class="prob-name">{{ p.level }}</span>
+          <span class="pbar"><i class="bg-{{ p.level|lower }}" style="width: {{ p.percent }}%"></i></span>
+          <span class="prob-val">{{ p.percent }}%</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% if not result.probabilities_agree %}
+      <p class="fine">Probabilities are estimated separately from the class prediction, so on borderline cases they can differ slightly.</p>
+      {% endif %}
+
+      {% if result.outside_range %}
+      <p class="warning">
+        <strong>Unusual input.</strong> {{ result.outside_range|join(", ") }}
+        {{ "is" if result.outside_range|length == 1 else "are" }} outside the range the model saw in training.
+        The prediction is an extrapolation and may be unreliable.
+      </p>
+      {% endif %}
+
+      <h3>What shaped this result</h3>
+      <p>
+        {{ result.summary }}
+        Each row shows how many points of that change came from one input. The points are shared out fairly between the
+        five inputs, so together they add up to the total change.
+      </p>
+
+      <div class="table-wrap">
+        <table class="data factors">
+          <thead>
+            <tr>
+              <th scope="col">Input</th>
+              <th scope="col">Your value</th>
+              <th scope="col">Effect on this result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in result.factors %}
+            <tr>
+              <th scope="row">{{ f.label }}</th>
+              <td class="value">
+                {{ "%g"|format(f.value) }} h
+                <span class="sub">{{ {"above": "above the", "below": "below the", "near": "close to the"}[f.position] }} {{ "%.1f"|format(f.average) }} h average</span>
+              </td>
+              <td class="effect">
+                <strong class="effect-{{ f.effect }}">{{ f.effect_label }}</strong>
+                <span class="sub">{{ f.sentence }}</span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="fine">
+        This describes how the trained model responds to your inputs. It does not explain why a real student is
+        distracted, and it is not medical or psychological advice. The model was trained on synthetic data.
+      </p>
+
+      {% else %}
+      <div class="empty-state">
+        <h2>Your result appears here</h2>
+        <p>Check the five values on the left, then choose <strong>Predict distraction level</strong>. You will see the predicted level, how confident the model is, and which inputs mattered most for it.</p>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/predict.js') }}"></script>
+{% endblock %}

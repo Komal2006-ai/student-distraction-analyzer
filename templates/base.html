@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Student Distraction Analyzer{% endblock %}</title>
+  <meta name="description" content="A machine learning demo that predicts a student's distraction level (Low, Medium or High) from five daily habits. Built on a synthetic dataset.">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/bricolage-grotesque-latin-opsz-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <!-- Three bars: Low, Medium, High -->
+        <svg class="brand-mark" width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+          <rect x="0"  y="12" width="7" height="10" rx="1.5" fill="#23788F"/>
+          <rect x="9.5" y="6" width="7" height="16" rx="1.5" fill="#E3A02B"/>
+          <rect x="19" y="0"  width="7" height="22" rx="1.5" fill="#C23540"/>
+        </svg>
+        <span>Student Distraction Analyzer</span>
+      </a>
+
+      <nav aria-label="Main">
+        <ul>
+          {% set links = [
+            ('index', 'Home'),
+            ('predict', 'Predict'),
+            ('models_page', 'Compare models'),
+            ('analysis', 'Data analysis'),
+            ('about', 'About')
+          ] %}
+          {% for endpoint, label in links %}
+            <li><a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>The model is trained on a <strong>synthetic dataset</strong>. Its results show how a machine learning workflow behaves and are not advice about any real student.</p>
+      <p class="footer-small">Runs entirely on your computer. No external services or AI APIs are used.</p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Compare models | Student Distraction Analyzer{% endblock %}
+
+{% block content %}
+
+<section class="section section-page">
+  <div class="wrap">
+    <h1 class="page-title">Compare models</h1>
+    <p class="lead">
+      Six algorithms were trained on the same {{ report.meta.rows_train }} students and scored on the same
+      {{ report.meta.rows_test }} held-back students. All scores run from 0 to 1, and higher is better.
+    </p>
+  </div>
+</section>
+
+<!-- ================= Results table ================= -->
+<section class="section section-tight">
+  <div class="wrap">
+    <h2>Test-set results</h2>
+
+    {% set best_accuracy  = report.models|map(attribute='accuracy')|max %}
+    {% set best_precision = report.models|map(attribute='precision')|max %}
+    {% set best_recall    = report.models|map(attribute='recall')|max %}
+    {% set best_f1        = report.models|map(attribute='f1')|max %}
+    {% set best_cv        = report.models|map(attribute='cv_f1_mean')|max %}
+
+    <div class="table-wrap">
+      <table class="data compare">
+        <caption class="sr-only">Accuracy, precision, recall and F1 score for each algorithm on the test set</caption>
+        <thead>
+          <tr>
+            <th scope="col">Algorithm</th>
+            <th scope="col">Accuracy</th>
+            <th scope="col">Precision</th>
+            <th scope="col">Recall</th>
+            <th scope="col">F1 score</th>
+            <th scope="col">Cross-validation F1</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in report.models %}
+          <tr{% if m.name == report.selected_model.name %} class="is-selected"{% endif %}>
+            <th scope="row">
+              {{ m.name }}
+              {% if m.name == report.selected_model.name %}<span class="tag">Selected</span>{% endif %}
+            </th>
+            <td{% if m.accuracy  == best_accuracy  %} class="best"{% endif %}>{{ "%.3f"|format(m.accuracy) }}</td>
+            <td{% if m.precision == best_precision %} class="best"{% endif %}>{{ "%.3f"|format(m.precision) }}</td>
+            <td{% if m.recall    == best_recall    %} class="best"{% endif %}>{{ "%.3f"|format(m.recall) }}</td>
+            <td{% if m.f1        == best_f1        %} class="best"{% endif %}>{{ "%.3f"|format(m.f1) }}</td>
+            <td{% if m.cv_f1_mean == best_cv       %} class="best"{% endif %}>{{ "%.3f"|format(m.cv_f1_mean) }} <span class="sub">&plusmn; {{ "%.3f"|format(m.cv_f1_std) }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">
+      Bold marks the highest value in each column. Precision, recall and F1 are macro averages, so Low, Medium and High count equally.
+      The first four columns use the test set. Cross-validation F1 uses only the training data ({{ report.meta.cv_folds }} folds, mean &plusmn; standard deviation across folds).
+    </p>
+  </div>
+</section>
+
+<!-- ================= Why this model ================= -->
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <h2>Why {{ report.selected_model.name }} was selected</h2>
+    </div>
+    <div class="prose">
+      {% for reason in report.selected_model.reasons %}
+      <p>{{ reason }}</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ================= Charts ================= -->
+<section class="section">
+  <div class="wrap">
+    <h2>Charts</h2>
+    <div class="chart-grid">
+      <figure class="frame">
+        <figcaption>Test-set scores by algorithm</figcaption>
+        <div class="chart"><canvas id="chart-metrics" role="img" aria-label="Grouped bar chart of accuracy, precision, recall and F1 score for each algorithm. The same numbers appear in the table above."></canvas></div>
+      </figure>
+      <figure class="frame">
+        <figcaption>Cross-validation F1 (training data only), used to select the model</figcaption>
+        <div class="chart"><canvas id="chart-cv" role="img" aria-label="Horizontal bar chart of cross-validation F1 score for each algorithm, highest first."></canvas></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Confusion matrices ================= -->
+<section class="section">
+  <div class="wrap">
+    <h2>Confusion matrices</h2>
+    <p>
+      Each row is the true level and each column is what the model predicted, counted over the {{ report.meta.rows_test }} test students.
+      Numbers on the diagonal are correct predictions. Numbers off the diagonal are mistakes.
+    </p>
+
+    <div class="cm-grid">
+      {% for m in report.models %}
+      <div class="cm-item">
+        <table class="cm">
+          <caption>{{ m.name }}{% if m.name == report.selected_model.name %} <span class="tag">Selected</span>{% endif %}</caption>
+          <thead>
+            <tr>
+              <td></td>
+              <th scope="colgroup" colspan="3" class="cm-axis">Predicted</th>
+            </tr>
+            <tr>
+              <td></td>
+              {% for level in report.levels %}<th scope="col">{{ level }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in m.confusion_matrix %}
+            {% set row_index = loop.index0 %}
+            {% set row_total = row|sum %}
+            <tr>
+              <th scope="row">Actual {{ report.levels[row_index] }}</th>
+              {% for cell in row %}
+                {% set share = (cell / row_total) if row_total else 0 %}
+                <td class="{{ 'ok' if loop.index0 == row_index else 'miss' }}{% if share >= 0.55 %} strong{% endif %}"
+                    style="--p: {{ '%.2f'|format(share) }}">{{ cell }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="fine">Shading shows the share of each actual level, so each row is comparable even if the levels are not the same size.</p>
+  </div>
+</section>
+
+<!-- ================= Metric definitions ================= -->
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <h2>Reading the metrics</h2>
+    </div>
+    <dl class="facts">
+      <div><dt>Accuracy</dt><dd>The share of test students whose level was predicted correctly.</dd></div>
+      <div><dt>Precision</dt><dd>When the model predicts a level, how often it is right. Averaged across Low, Medium and High.</dd></div>
+      <div><dt>Recall</dt><dd>Of the students who truly have a level, how many the model finds. Averaged across the three levels.</dd></div>
+      <div><dt>F1 score</dt><dd>A single number that balances precision and recall. Averaged across the three levels.</dd></div>
+      <div><dt>Confusion matrix</dt><dd>A grid of true levels against predicted levels that shows exactly which levels get mixed up.</dd></div>
+      <div><dt>Cross-validation</dt><dd>The training data is split into {{ report.meta.cv_folds }} parts. The model is trained on {{ report.meta.cv_folds - 1 }} of them and scored on the remaining part, taking turns, so models can be compared without touching the test set.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<script id="report-data" type="application/json">{{ report|tojson }}</script>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

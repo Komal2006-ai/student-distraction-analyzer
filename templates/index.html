@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Student Distraction Analyzer{% endblock %}
+
+{% block content %}
+
+<section class="section section-hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Student Distraction Analyzer</h1>
+      <p class="lead">
+        Enter five daily habits, measured in hours. A machine learning model estimates whether the pattern looks like
+        <strong>Low</strong>, <strong>Medium</strong> or <strong>High</strong> distraction.
+      </p>
+      <p>
+        It was trained on a synthetic dataset{% if report %} of {{ "{:,}".format(report.meta.rows_total) }} students{% endif %},
+        so treat it as a working demonstration of the method, not a verdict on a real person.
+      </p>
+      <p class="actions">
+        <a class="button" href="{{ url_for('predict') }}">Predict distraction level</a>
+        <a class="text-link" href="{{ url_for('models_page') }}">Compare models</a>
+      </p>
+    </div>
+
+    <!-- The signature element: every input is "hours in a day", so they share one 24-hour ruler. -->
+    <figure class="dayruler">
+      <figcaption>One example day on a 24-hour scale <span class="muted">(illustrative values, not real data)</span></figcaption>
+      <ul>
+        <li style="--h: 4;   --i: 0"><span class="name">Study</span><span class="track"><span class="bar"></span></span><span class="val">4 h</span></li>
+        <li style="--h: 5.5; --i: 1"><span class="name">Phone usage</span><span class="track"><span class="bar"></span></span><span class="val">5.5 h</span></li>
+        <li style="--h: 2.5; --i: 2"><span class="name">Social media</span><span class="track"><span class="bar"></span></span><span class="val">2.5 h</span></li>
+        <li style="--h: 1.5; --i: 3"><span class="name">Gaming</span><span class="track"><span class="bar"></span></span><span class="val">1.5 h</span></li>
+        <li style="--h: 7;   --i: 4"><span class="name">Sleep</span><span class="track"><span class="bar"></span></span><span class="val">7 h</span></li>
+      </ul>
+      <div class="ticks" aria-hidden="true"><span></span><span class="scale"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></span><span></span></div>
+      <p class="ruler-note">Each bar is measured on its own, so the bars are not meant to add up to 24 hours.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <h2>Five habits, all in hours per day</h2>
+      <p>
+        Every prediction starts from the same five numbers. The model learns how they tend to combine in the dataset.
+        It knows nothing else about the student.
+      </p>
+    </div>
+    <dl class="facts">
+      {% for feature in features %}
+      <div>
+        <dt>{{ feature.label }}</dt>
+        <dd>{{ feature.hint }}</dd>
+      </div>
+      {% endfor %}
+    </dl>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <h2>How the prediction is built</h2>
+      <p>
+        The steps below run once, in <code>train_models.py</code>. The website then uses the saved result.
+      </p>
+    </div>
+    <ol class="steps">
+      <li>
+        <div>
+          <h3>Load and check the data</h3>
+          <p>The CSV is read and checked for missing values, duplicate rows and impossible hours.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Train six algorithms</h3>
+          <p>Logistic Regression, Decision Tree, Random Forest, K-Nearest Neighbors, Support Vector Machine and Naive Bayes each learn from 80% of the students.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Compare them fairly</h3>
+          <p>Every algorithm is scored on the other 20%, which it never saw while learning. The final model is chosen with cross-validation on the training data, so the test scores stay honest.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Predict on this website</h3>
+          <p>The chosen model is saved to disk and loaded by the prediction page.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <h2>About the data</h2>
+    </div>
+    <div>
+      <p class="note">
+        The dataset is synthetic. A script (<code>data/generate_data.py</code>) generated it; it was not collected from students.
+        Scores in this project describe how well the algorithms recover patterns in generated data. They say nothing about
+        how well distraction can be predicted for real people.
+      </p>
+      {% if best %}
+      <p>
+        On the current dataset the selected model is <strong>{{ best.name }}</strong>, which scored
+        {{ "%.3f"|format(best.accuracy) }} accuracy on the held-out test set.
+        <a class="text-link" href="{{ url_for('models_page') }}">See the full comparison</a>.
+      </p>
+      {% else %}
+      <p>
+        The model has not been trained yet. Run <code>python train_models.py</code> in the project folder, then reload this page.
+      </p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,566 @@
+{
+  "meta": {
+    "trained_at": "2026-09-21 16:12",
+    "scikit_learn_version": "1.9.1",
+    "random_state": 42,
+    "test_size": 0.2,
+    "cv_folds": 5,
+    "rows_total": 1500,
+    "rows_train": 1200,
+    "rows_test": 300,
+    "dataset_file": "student_distraction_data.csv",
+    "dataset_is_synthetic": true
+  },
+  "levels": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "data_quality": {
+    "rows_in_file": 1500,
+    "missing_values_by_column": {
+      "study_hours": 0,
+      "phone_usage_hours": 0,
+      "social_media_hours": 0,
+      "gaming_hours": 0,
+      "sleep_hours": 0,
+      "distraction_level": 0
+    },
+    "missing_values_total": 0,
+    "rows_dropped_missing_target": 0,
+    "rows_dropped_impossible_values": 0,
+    "duplicate_rows_found": 0,
+    "duplicate_rows_removed": 0,
+    "rows_used": 1500,
+    "remaining_missing_feature_values": 0,
+    "missing_value_handling": "Any remaining missing feature values are filled with the training-set median inside the model pipeline (fitted on training data only)."
+  },
+  "features": [
+    {
+      "key": "study_hours",
+      "label": "Study hours",
+      "hint": "Hours spent studying on a typical day.",
+      "min": 0.04,
+      "max": 8.0,
+      "mean": 3.995,
+      "median": 4.05,
+      "std": 2.352,
+      "slider_max": 10
+    },
+    {
+      "key": "phone_usage_hours",
+      "label": "Phone usage",
+      "hint": "Total hours on the phone on a typical day.",
+      "min": 0.0,
+      "max": 9.98,
+      "mean": 5.004,
+      "median": 5.05,
+      "std": 2.894,
+      "slider_max": 12
+    },
+    {
+      "key": "social_media_hours",
+      "label": "Social media usage",
+      "hint": "Hours spent on social media on a typical day.",
+      "min": 0.0,
+      "max": 8.0,
+      "mean": 3.915,
+      "median": 3.9,
+      "std": 2.281,
+      "slider_max": 10
+    },
+    {
+      "key": "gaming_hours",
+      "label": "Gaming hours",
+      "hint": "Hours spent playing games on a typical day.",
+      "min": 0.0,
+      "max": 6.0,
+      "mean": 2.995,
+      "median": 2.94,
+      "std": 1.738,
+      "slider_max": 8
+    },
+    {
+      "key": "sleep_hours",
+      "label": "Sleep hours",
+      "hint": "Hours of sleep on a typical night.",
+      "min": 3.0,
+      "max": 10.0,
+      "mean": 6.433,
+      "median": 6.39,
+      "std": 2.008,
+      "slider_max": 12
+    }
+  ],
+  "models": [
+    {
+      "accuracy": 0.8033333333333333,
+      "precision": 0.8033333333333333,
+      "recall": 0.8028322440087146,
+      "f1": 0.8030416106937327,
+      "confusion_matrix": [
+        [
+          84,
+          15,
+          0
+        ],
+        [
+          16,
+          70,
+          13
+        ],
+        [
+          0,
+          15,
+          87
+        ]
+      ],
+      "name": "Logistic Regression",
+      "uses_scaling": true,
+      "description": "Learns a weighted sum of the inputs and turns it into class probabilities. Simple and easy to interpret.",
+      "cv_accuracy_mean": 0.8225,
+      "cv_f1_mean": 0.8231258472951968,
+      "cv_f1_std": 0.027277121221870752
+    },
+    {
+      "accuracy": 0.68,
+      "precision": 0.68455065226547,
+      "recall": 0.6793424440483263,
+      "f1": 0.6814831224051158,
+      "confusion_matrix": [
+        [
+          71,
+          27,
+          1
+        ],
+        [
+          18,
+          57,
+          24
+        ],
+        [
+          4,
+          22,
+          76
+        ]
+      ],
+      "name": "Decision Tree",
+      "uses_scaling": false,
+      "description": "Asks a series of yes/no questions about the inputs, such as 'is phone usage above 5 hours?'.",
+      "cv_accuracy_mean": 0.6625,
+      "cv_f1_mean": 0.6620610345888726,
+      "cv_f1_std": 0.013212568849816564
+    },
+    {
+      "accuracy": 0.76,
+      "precision": 0.7593819381938194,
+      "recall": 0.7594573182808476,
+      "f1": 0.7594060765088316,
+      "confusion_matrix": [
+        [
+          82,
+          17,
+          0
+        ],
+        [
+          18,
+          63,
+          18
+        ],
+        [
+          0,
+          19,
+          83
+        ]
+      ],
+      "name": "Random Forest",
+      "uses_scaling": false,
+      "description": "Trains many decision trees on random samples of the data and lets them vote.",
+      "cv_accuracy_mean": 0.7675000000000001,
+      "cv_f1_mean": 0.7673930880806415,
+      "cv_f1_std": 0.03394675911992212
+    },
+    {
+      "accuracy": 0.76,
+      "precision": 0.755026455026455,
+      "recall": 0.7593582887700535,
+      "f1": 0.7564220535235028,
+      "confusion_matrix": [
+        [
+          85,
+          13,
+          1
+        ],
+        [
+          20,
+          59,
+          20
+        ],
+        [
+          0,
+          18,
+          84
+        ]
+      ],
+      "name": "K-Nearest Neighbors",
+      "uses_scaling": true,
+      "description": "Finds the most similar students in the training data and copies the most common level among them.",
+      "cv_accuracy_mean": 0.7658333333333334,
+      "cv_f1_mean": 0.7659898667438612,
+      "cv_f1_std": 0.022979054605844523
+    },
+    {
+      "accuracy": 0.8066666666666666,
+      "precision": 0.809397546897547,
+      "recall": 0.806199247375718,
+      "f1": 0.8074611857754966,
+      "confusion_matrix": [
+        [
+          82,
+          17,
+          0
+        ],
+        [
+          14,
+          73,
+          12
+        ],
+        [
+          0,
+          15,
+          87
+        ]
+      ],
+      "name": "Support Vector Machine",
+      "uses_scaling": true,
+      "description": "Finds a boundary that separates the levels with the widest possible margin.",
+      "cv_accuracy_mean": 0.8133333333333332,
+      "cv_f1_mean": 0.8144276891171625,
+      "cv_f1_std": 0.0203593467198397
+    },
+    {
+      "accuracy": 0.7866666666666666,
+      "precision": 0.803834786926819,
+      "recall": 0.7864923747276689,
+      "f1": 0.7908586215008233,
+      "confusion_matrix": [
+        [
+          77,
+          22,
+          0
+        ],
+        [
+          6,
+          77,
+          16
+        ],
+        [
+          0,
+          20,
+          82
+        ]
+      ],
+      "name": "Naive Bayes",
+      "uses_scaling": false,
+      "description": "Uses probability rules and assumes the inputs are independent of each other. Very fast.",
+      "cv_accuracy_mean": 0.7858333333333333,
+      "cv_f1_mean": 0.7898978486201751,
+      "cv_f1_std": 0.019694287023889576
+    }
+  ],
+  "selected_model": {
+    "name": "Logistic Regression",
+    "reasons": [
+      "Logistic Regression was selected because it had the highest mean macro F1-score in 5-fold cross-validation on the training data (0.823). Macro F1 gives Low, Medium and High equal weight, so a model cannot score well by ignoring one class.",
+      "The margin over Support Vector Machine (0.814) is only 0.009, so the two perform very similarly on this dataset.",
+      "On the held-out test set it scored accuracy 0.803, precision 0.803, recall 0.803 and F1 0.803 (precision, recall and F1 are macro averages).",
+      "Support Vector Machine scored slightly higher on the test set (F1 0.807). The test set was deliberately not used to choose the model, because choosing on it would make the reported score overly optimistic.",
+      "Its most common mistake was predicting Low for students whose label is Medium (16 of 300 test rows).",
+      "These numbers come from a synthetic dataset, so they show how well each algorithm recovers the patterns in generated data. They are not a claim about accuracy on real students."
+    ]
+  },
+  "analysis": {
+    "class_counts": {
+      "Low": 495,
+      "Medium": 495,
+      "High": 510
+    },
+    "feature_means_by_level": {
+      "Low": {
+        "study_hours": 5.39,
+        "phone_usage_hours": 3.34,
+        "social_media_hours": 2.71,
+        "gaming_hours": 2.44,
+        "sleep_hours": 6.99
+      },
+      "Medium": {
+        "study_hours": 4.09,
+        "phone_usage_hours": 5.01,
+        "social_media_hours": 3.92,
+        "gaming_hours": 3.09,
+        "sleep_hours": 6.44
+      },
+      "High": {
+        "study_hours": 2.55,
+        "phone_usage_hours": 6.61,
+        "social_media_hours": 5.08,
+        "gaming_hours": 3.44,
+        "sleep_hours": 5.88
+      }
+    },
+    "histograms": {
+      "study_hours": {
+        "bins": [
+          "0.0-1.0",
+          "1.0-2.0",
+          "2.0-3.0",
+          "3.0-4.0",
+          "4.0-5.0",
+          "5.0-6.0",
+          "6.0-7.0",
+          "7.0-8.0"
+        ],
+        "counts": {
+          "Low": [
+            15,
+            26,
+            29,
+            45,
+            71,
+            79,
+            105,
+            125
+          ],
+          "Medium": [
+            53,
+            59,
+            64,
+            62,
+            64,
+            81,
+            60,
+            52
+          ],
+          "High": [
+            144,
+            106,
+            82,
+            57,
+            54,
+            30,
+            21,
+            16
+          ]
+        }
+      },
+      "phone_usage_hours": {
+        "bins": [
+          "0.0-1.2",
+          "1.2-2.5",
+          "2.5-3.7",
+          "3.7-5.0",
+          "5.0-6.2",
+          "6.2-7.5",
+          "7.5-8.7",
+          "8.7-10.0"
+        ],
+        "counts": {
+          "Low": [
+            128,
+            84,
+            104,
+            57,
+            49,
+            28,
+            27,
+            18
+          ],
+          "Medium": [
+            52,
+            65,
+            47,
+            81,
+            66,
+            66,
+            70,
+            48
+          ],
+          "High": [
+            18,
+            19,
+            39,
+            49,
+            71,
+            94,
+            103,
+            117
+          ]
+        }
+      },
+      "social_media_hours": {
+        "bins": [
+          "0.0-1.0",
+          "1.0-2.0",
+          "2.0-3.0",
+          "3.0-4.0",
+          "4.0-5.0",
+          "5.0-6.0",
+          "6.0-7.0",
+          "7.0-8.0"
+        ],
+        "counts": {
+          "Low": [
+            111,
+            106,
+            93,
+            64,
+            38,
+            40,
+            28,
+            15
+          ],
+          "Medium": [
+            65,
+            52,
+            62,
+            73,
+            72,
+            60,
+            66,
+            45
+          ],
+          "High": [
+            18,
+            34,
+            32,
+            51,
+            92,
+            91,
+            86,
+            106
+          ]
+        }
+      },
+      "gaming_hours": {
+        "bins": [
+          "0.0-0.8",
+          "0.8-1.5",
+          "1.5-2.2",
+          "2.2-3.0",
+          "3.0-3.8",
+          "3.8-4.5",
+          "4.5-5.2",
+          "5.2-6.0"
+        ],
+        "counts": {
+          "Low": [
+            82,
+            89,
+            75,
+            66,
+            67,
+            54,
+            35,
+            27
+          ],
+          "Medium": [
+            57,
+            57,
+            67,
+            59,
+            56,
+            60,
+            63,
+            76
+          ],
+          "High": [
+            40,
+            53,
+            53,
+            62,
+            53,
+            71,
+            84,
+            94
+          ]
+        }
+      },
+      "sleep_hours": {
+        "bins": [
+          "3.0-3.9",
+          "3.9-4.8",
+          "4.8-5.6",
+          "5.6-6.5",
+          "6.5-7.4",
+          "7.4-8.2",
+          "8.2-9.1",
+          "9.1-10.0"
+        ],
+        "counts": {
+          "Low": [
+            38,
+            51,
+            55,
+            52,
+            67,
+            58,
+            85,
+            89
+          ],
+          "Medium": [
+            55,
+            65,
+            61,
+            85,
+            64,
+            53,
+            47,
+            65
+          ],
+          "High": [
+            95,
+            83,
+            75,
+            67,
+            63,
+            47,
+            51,
+            29
+          ]
+        }
+      }
+    },
+    "permutation_importance": [
+      {
+        "key": "study_hours",
+        "label": "Study hours",
+        "importance": 0.2433,
+        "std": 0.0252
+      },
+      {
+        "key": "phone_usage_hours",
+        "label": "Phone usage",
+        "importance": 0.239,
+        "std": 0.0212
+      },
+      {
+        "key": "social_media_hours",
+        "label": "Social media usage",
+        "importance": 0.1937,
+        "std": 0.0208
+      },
+      {
+        "key": "gaming_hours",
+        "label": "Gaming hours",
+        "importance": 0.1047,
+        "std": 0.0143
+      },
+      {
+        "key": "sleep_hours",
+        "label": "Sleep hours",
+        "importance": 0.0807,
+        "std": 0.0199
+      }
+    ]
+  }
+}

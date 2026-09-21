@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Train the model first | Student Distraction Analyzer{% endblock %}
+
+{% block content %}
+<section class="section section-page">
+  <div class="wrap">
+    <h1 class="page-title">Train the model first</h1>
+    <p class="lead">{{ problem }}</p>
+    <p>Open a terminal in the project folder and run:</p>
+    <pre class="code">python train_models.py</pre>
+    <p>When it finishes, reload this page. Training takes a few seconds.</p>
+  </div>
+</section>
+{% endblock %}

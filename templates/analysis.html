@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Data analysis | Student Distraction Analyzer{% endblock %}
+
+{% block content %}
+
+{% set counts = report.analysis.class_counts %}
+{% set means = report.analysis.feature_means_by_level %}
+
+<section class="section section-page">
+  <div class="wrap">
+    <h1 class="page-title">Data analysis</h1>
+    <p class="lead">
+      How the five habits relate to distraction level across the {{ "{:,}".format(report.meta.rows_total) }} students in the synthetic dataset.
+    </p>
+  </div>
+</section>
+
+<!-- ================= Level distribution ================= -->
+<section class="section section-tight">
+  <div class="wrap split">
+    <div>
+      <h2>Distribution of distraction levels</h2>
+      <p>
+        The dataset contains
+        {% for level in report.levels %}{{ counts[level] }} {{ level }}{% if not loop.last %}{{ ", and " if loop.revindex == 2 else ", " }}{% endif %}{% endfor %}
+        rows. A model learns best when every level has enough examples, and a heavily lopsided split would make accuracy misleading.
+      </p>
+    </div>
+    <figure class="frame">
+      <div class="chart chart-short"><canvas id="chart-classes" role="img" aria-label="Bar chart of the number of students at each distraction level: {% for level in report.levels %}{{ level }} {{ counts[level] }}{% if not loop.last %}, {% endif %}{% endfor %}."></canvas></div>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= Habit by habit ================= -->
+<section class="section">
+  <div class="wrap">
+    <h2>Each habit against distraction level</h2>
+    <p>
+      Each chart counts students in equal-width ranges of one habit, split by distraction level.
+      Where the bars for one level pile up on the left or right, that level tends to have lower or higher values.
+    </p>
+
+    <div class="chart-grid">
+      {% for f in report.features %}
+      <figure class="frame">
+        <figcaption>{{ f.label }} vs distraction level</figcaption>
+        <div class="chart"><canvas id="chart-hist-{{ f.key }}" role="img" aria-label="Grouped bar chart of {{ f.label|lower }} in hours, split by distraction level. Averages are listed below the chart."></canvas></div>
+        <p class="frame-note">
+          Average hours:
+          {% for level in report.levels %}
+            {{ level }} {{ "%.1f"|format(means[level][f.key]) }}{% if not loop.last %}, {% endif %}
+          {% endfor %}
+        </p>
+      </figure>
+      {% endfor %}
+    </div>
+
+    <h3 class="table-title">Average hours by distraction level</h3>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Habit</th>
+            {% for level in report.levels %}<th scope="col">{{ level }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in report.features %}
+          <tr>
+            <th scope="row">{{ f.label }}</th>
+            {% for level in report.levels %}<td>{{ "%.2f"|format(means[level][f.key]) }}</td>{% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">Patterns in a synthetic dataset come from how it was generated. They show what the model can learn here and do not establish what causes distraction in real students.</p>
+  </div>
+</section>
+
+<!-- ================= What the model relies on ================= -->
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <h2>What the selected model relies on</h2>
+      <p>
+        Permutation importance shuffles one input at a time in the test set and measures how much
+        {{ report.selected_model.name }}'s accuracy drops. A bigger drop means the model leans on that input more.
+      </p>
+      <p class="fine">This describes the model, not the real world. Inputs that carry similar information can share importance.</p>
+    </div>
+    <figure class="frame">
+      <div class="chart chart-short"><canvas id="chart-importance" role="img" aria-label="Horizontal bar chart of permutation importance for each input, largest first."></canvas></div>
+      <ul class="frame-list">
+        {% for item in report.analysis.permutation_importance %}
+        <li>{{ item.label }}: {{ "%.3f"|format(item.importance) }}</li>
+        {% endfor %}
+      </ul>
+    </figure>
+  </div>
+</section>
+
+<script id="report-data" type="application/json">{{ report|tojson }}</script>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}
